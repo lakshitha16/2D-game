@@ -204,6 +204,64 @@ function stopDrawing() {
   isDrawing = false;
 }
 
+const keys = new Set();
+let lastFrameTime = performance.now();
+
+function handleKeyDown(event) {
+  const key = event.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) {
+    event.preventDefault();
+    keys.add(key);
+  }
+}
+
+function handleKeyUp(event) {
+  keys.delete(event.key.toLowerCase());
+}
+
+function updatePlayer(dt) {
+  let moveX = 0;
+  let moveY = 0;
+
+  if (keys.has("arrowleft") || keys.has("a")) moveX -= 1;
+  if (keys.has("arrowright") || keys.has("d")) moveX += 1;
+  if (keys.has("arrowup") || keys.has("w")) moveY -= 1;
+  if (keys.has("arrowdown") || keys.has("s")) moveY += 1;
+
+  if (moveX !== 0 || moveY !== 0) {
+    const length = Math.hypot(moveX, moveY);
+    moveX /= length;
+    moveY /= length;
+    player.facingAngle = Math.atan2(moveY, moveX);
+  }
+
+  player.vx = moveX * player.speed;
+  player.vy = moveY * player.speed;
+
+  player.x += player.vx * dt;
+  player.y += player.vy * dt;
+
+  const rollerHeight = 10;
+  const minX = player.radius;
+  const maxX = Math.max(minX, canvasWidth - player.radius);
+  const minY = rollerHeight + player.radius;
+  const maxY = Math.max(minY, canvasHeight - rollerHeight - player.radius);
+
+  player.x = Math.max(minX, Math.min(maxX, player.x));
+  player.y = Math.max(minY, Math.min(maxY, player.y));
+}
+
+function gameLoop(now) {
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = now;
+
+  updatePlayer(dt);
+  fillBackground();
+  drawPlayer();
+
+  requestAnimationFrame(gameLoop);
+}
+
 function clearCanvas() {
   if (!player.initialized) {
     player.x = canvasWidth / 2;
@@ -216,9 +274,13 @@ function clearCanvas() {
 }
 
 window.addEventListener("resize", resizeCanvas);
+window.addEventListener("keydown", handleKeyDown);
+window.addEventListener("keyup", handleKeyUp);
+window.addEventListener("blur", () => keys.clear());
 canvas.addEventListener("pointerdown", startDrawing);
 canvas.addEventListener("pointermove", draw);
 window.addEventListener("pointerup", stopDrawing);
 clearBtn.addEventListener("click", clearCanvas);
 
 resizeCanvas();
+requestAnimationFrame(gameLoop);
