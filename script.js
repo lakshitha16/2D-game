@@ -8,6 +8,17 @@ let lastY = 0;
 let canvasWidth = 0;
 let canvasHeight = 0;
 
+const player = {
+  x: 0,
+  y: 0,
+  vx: 0,
+  vy: 0,
+  speed: 240,
+  radius: 14,
+  facingAngle: 0,
+  initialized: false,
+};
+
 const PALETTE = {
   parchmentLight: "#f6ecd6",
   parchmentMid: "#efe1c3",
@@ -110,6 +121,32 @@ function fillBackground() {
   drawScrollDecorations();
 }
 
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(player.facingAngle);
+
+  // Outer gold ring
+  ctx.beginPath();
+  ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+  ctx.fillStyle = PALETTE.sumiInk;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = PALETTE.scrollGold;
+  ctx.stroke();
+
+  // Simple directional nib/pointer indicator
+  ctx.beginPath();
+  ctx.moveTo(player.radius + 5, 0);
+  ctx.lineTo(player.radius - 4, -5);
+  ctx.lineTo(player.radius - 4, 5);
+  ctx.closePath();
+  ctx.fillStyle = PALETTE.sealRed;
+  ctx.fill();
+
+  ctx.restore();
+}
+
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -120,7 +157,14 @@ function resizeCanvas() {
   canvas.height = Math.floor(canvasHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+  if (!player.initialized) {
+    player.x = canvasWidth / 2;
+    player.y = canvasHeight / 2;
+    player.initialized = true;
+  }
+
   fillBackground();
+  drawPlayer();
 }
 
 function getPointerPosition(event) {
@@ -161,7 +205,14 @@ function stopDrawing() {
 }
 
 function clearCanvas() {
+  if (!player.initialized) {
+    player.x = canvasWidth / 2;
+    player.y = canvasHeight / 2;
+    player.initialized = true;
+  }
+
   fillBackground();
+  drawPlayer();
 }
 
 window.addEventListener("resize", resizeCanvas);
