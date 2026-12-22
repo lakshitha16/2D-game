@@ -5,13 +5,27 @@ const clearBtn = document.getElementById("clear-btn");
 let isDrawing = false;
 let lastX = 0;
 let lastY = 0;
+let canvasWidth = 0;
+let canvasHeight = 0;
+
+const BACKGROUND_COLOR = "#0d0f14";
+
+function fillBackground() {
+  ctx.fillStyle = BACKGROUND_COLOR;
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+}
 
 function resizeCanvas() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
+  canvasWidth = rect.width;
+  canvasHeight = rect.height;
+
+  canvas.width = Math.floor(canvasWidth * dpr);
+  canvas.height = Math.floor(canvasHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  fillBackground();
 }
 
 function getPointerPosition(event) {
@@ -52,7 +66,7 @@ function stopDrawing() {
 }
 
 function clearCanvas() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  fillBackground();
 }
 
 window.addEventListener("resize", resizeCanvas);
